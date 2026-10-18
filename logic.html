@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Apps</title>
+<style>
+  :root { --bg:#fafaf7; --fg:#1d1d1b; --muted:#6a6a64; --card:#fff; --line:#e2e0d8; --accent:#2d5be3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16171a; --fg:#ececea; --muted:#9a9a94; --card:#202226; --line:#33363c; --accent:#7b9bff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:48px 16px; }
+  h1 { font-size:2rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 32px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px;
+           padding:20px; color:inherit; text-decoration:none; transition:transform .12s, border-color .12s; }
+  a.card:hover, a.card:focus-visible { transform:translateY(-3px); border-color:var(--accent); outline:none; }
+  .icon { font-size:2.4rem; line-height:1; margin-bottom:12px; }
+  h2 { font-size:1.25rem; margin:0 0 6px; }
+  p { margin:0; color:var(--muted); font-size:.95rem; }
+  .go { display:inline-block; margin-top:14px; color:var(--accent); font-weight:600; font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logic Apps</h1>
+  <p class="sub">Three small games for practicing propositional logic.</p>
+  <div class="grid">
+    <a class="card" href="truth-maker.html">
+      <div class="icon">⊨</div>
+      <h2>Truth Maker</h2>
+      <p>Build logical expressions and make them true, advancing through levels of increasing complexity.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="logic-blaster.html">
+      <div class="icon">💥</div>
+      <h2>Logic Blaster</h2>
+      <p>An arcade shooter where logical expressions rain down. Blast them T or F, but a wrong answer splits them. Freeze the action to think.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="animal-logic.html">
+      <div class="icon">🦒</div>
+      <h2>Animal Logic</h2>
+      <p>Drag and drop logic snippets to write a statement that picks out a dealt hand of animal cards from all the others.</p>
+      <span class="go">Play →</span>
+    </a>
+  </div>
+</main>
+</body>
+</html>
