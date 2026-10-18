@@ -108,7 +108,7 @@ header{display:flex;align-items:center;justify-content:flex-start;gap:16px;flex-
 .c.cur:empty::after{content:"";width:2px;height:1rem;background:var(--accent);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .c.chk{opacity:.42}
-.c.chk.bad{opacity:.85;background:var(--f-soft)}
+.c.chk.bad,.c.bad{opacity:.85;background:var(--f-soft)}
 .c.flash-ok{background:var(--t-soft)} .c.flash-bad{background:var(--f-soft)}
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
 .pad{display:flex;gap:6px}
@@ -151,12 +151,12 @@ kbd{font:600 .78rem var(--mono);border:1px solid var(--line);border-bottom-width
     <div class="err" id="err"></div>
     <div class="info" id="info"></div>
     <div class="wrap"><div class="grid" id="grid"></div></div>
-    <div id="verdict"></div>
     <div class="controls">
       <div class="pad"><button class="pt" data-k="T">T</button><button class="pf" data-k="F">F</button><button data-k="B" aria-label="Erase">⌫</button></div>
       <button class="btn primary" id="checkBtn" disabled>Check column</button>
       <span class="msg" id="msg"></span>
     </div>
+    <div id="verdict"></div>
   </section>
 
   <section id="warm" class="panel" role="tabpanel" hidden>
@@ -299,7 +299,7 @@ const col=a=>B.cols[a]||(B.cols[a]={vals:Array(B.R).fill(''),checked:false,ok:[]
 function select(n,r){
   B.sel=n;B.burst=true;
   const c=col(n.anchor);
-  B.cur=r!=null?r:Math.max(0,c.vals.indexOf(''));
+  B.cur=r!=null?r:c.checked?Math.max(0,c.ok.indexOf(false)):Math.max(0,c.vals.indexOf(''));
   $('msg').textContent='';
 }
 function clickToken(i){
@@ -313,15 +313,23 @@ const cycle=v=>v===''?'T':v==='T'?'F':'';
 function clickCell(a,r){
   const n=B.byAnchor[a],c=col(a);
   if(B.sel!==n){select(n,r)}
-  else if(!c.checked){
+  else if(!c.checked||!c.ok[r]){   // wrong cells of a checked column stay editable, for a resubmit
     c.vals[r]=cycle(c.vals[r]);
+    if(c.checked)(c.redo||(c.redo=[]))[r]=true;
     B.cur=r;
   }
   renderBlast();
 }
 function typeVal(v){
   if(!B.sel){$('msg').className='msg';$('msg').textContent='Click part of the expression first.';return}
-  const c=col(B.sel.anchor);if(c.checked)return;
+  const c=col(B.sel.anchor);
+  if(c.checked){   // fixing a wrong cell: type over it, then hop to the next wrong one
+    if(c.ok[B.cur])return;
+    c.vals[B.cur]=v;(c.redo||(c.redo=[]))[B.cur]=true;
+    const nx=c.ok.findIndex((o,r)=>!o&&r>B.cur);
+    if(nx>=0)B.cur=nx;
+    renderBlast();return;
+  }
   c.vals[B.cur]=v;
   const nx=c.vals.indexOf('',B.cur+1);
   B.cur=nx>=0?nx:Math.min(B.cur+1,B.R-1);
@@ -335,13 +343,14 @@ function back(){
 function move(d){if(!B.sel)return;B.cur=Math.max(0,Math.min(B.R-1,B.cur+d));renderBlast()}
 function checkBlast(){
   const n=B.sel;if(!n)return;const c=col(n.anchor);
-  if(c.checked||c.vals.includes(''))return;
-  const w=worth(n);let d=0,right=0;
+  if(c.vals.includes('')||(c.checked&&!(c.redo||[]).some(Boolean)))return;
+  const again=c.checked,w=worth(n);let d=0,right=0;
   c.ok=n.vals.map((v,r)=>c.vals[r]===(v?'T':'F'));
   c.ok.forEach(o=>{d+=o?w:-w;if(o)right++});
-  c.checked=true;addScore(d);
-  const m=$('msg');m.className='msg '+(d>=0?'good':'bad');
-  m.textContent=`${right}/${B.R} right · ${d>=0?'+':''}${d}`+(right===B.R?' — flawless!':'');
+  c.checked=true;c.redo=[];
+  if(!again)addScore(d);   // a resubmit rescores nothing: the first attempt's points stand
+  const m=$('msg');m.className='msg '+((again?right===B.R:d>=0)?'good':'bad');
+  m.textContent=again?`${right}/${B.R} right now`+(right===B.R?' — fixed!':' — keep fixing the shaded cells'):`${right}/${B.R} right · ${d>=0?'+':''}${d}`+(right===B.R?' — flawless!':' — tap the shaded cells to fix them, then Submit again');
   B.burst=false;renderBlast();
 }
 function renderBlast(){
@@ -361,8 +370,9 @@ function renderBlast(){
       const n=B.byAnchor[i];
       if(!n){h+=`<div class="c${o}"></div>`;return}
       const c=B.cols[i],act=sel===n;
-      const v=c?(c.checked&&!c.ok[r]?(n.vals[r]?'T':'F'):c.vals[r]):'';   // wrong cells show the corrected value
-      h+=`<div class="c cell ${v}${o}${act?' act':''}${act&&!c?.checked&&r===B.cur?' cur':''}${c?.checked?' chk':''}${c?.checked&&!c.ok[r]?' bad':''}${i===B.root.anchor?' root':''}" data-a="${i}" data-r="${r}">${v}</div>`;
+      const v=c?c.vals[r]:'';   // wrong cells keep the user's answer, shaded, until edited
+      const wrong=c?.checked&&!c.ok[r],rd=wrong&&c.redo?.[r];
+      h+=`<div class="c cell ${v}${o}${act?' act':''}${act&&(!c?.checked||wrong)&&r===B.cur?' cur':''}${c?.checked&&!wrong?' chk':''}${wrong&&!rd?' bad':''}${i===B.root.anchor?' root':''}" data-a="${i}" data-r="${r}">${v}</div>`;
     });
   }
   grid.innerHTML=h;B.burst=false;
@@ -370,8 +380,8 @@ function renderBlast(){
   const total=B.nodes.length,doneN=Object.values(B.cols).filter(c=>c.checked).length;
   if(sel){
     const c=col(sel.anchor);
-    $('info').innerHTML=`<span class="sub">${txt(toks,sel.start,sel.end)}</span><span class="chip sun">Level ${sel.h}</span>${c.checked?'':`<span class="chip">This jump: ±${worth(sel)} per row</span>`}<span class="muted">${c.checked?'Checked':'Fill the highlighted column'} · ${doneN}/${total} columns done</span>`;
-    const ready=!c.checked&&!c.vals.includes('');
+    $('info').innerHTML=`<span class="sub">${txt(toks,sel.start,sel.end)}</span><span class="chip sun">Level ${sel.h}</span>${c.checked?'':`<span class="chip">This jump: ±${worth(sel)} per row</span>`}<span class="muted">${c.checked?(c.ok.every(Boolean)?'Checked':'Tap the shaded cells to fix them, then Submit'):'Fill the highlighted column'} · ${doneN}/${total} columns done</span>`;
+    const ready=(!c.checked||(c.redo||[]).some(Boolean))&&!c.vals.includes('');
     $('checkBtn').disabled=!ready;$('checkBtn').classList.toggle('ready',ready);
   }else{
     $('info').innerHTML=`<span class="muted">Click a variable in the expression to start making its table · ${doneN}/${total} columns done</span>`;
