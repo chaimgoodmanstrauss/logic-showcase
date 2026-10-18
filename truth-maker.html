@@ -230,8 +230,9 @@ const txt=(toks,a,b)=>toks.slice(a,b+1).map(t=>t.t==='op'&&t.s!=='¬'?` ${t.s} `
 /* ===== 2. Score ===== */
 let S=0;   // in-memory only: resets on reload
 const scoreEl=document.getElementById('score');
+const LS={};   // points earned per level (blast game only), so revisiting a level can wipe them
 function addScore(d){
-  S+=d;
+  S+=d;if(mode==='blast')LS[LV.level]=(LS[LV.level]||0)+d;
   scoreEl.textContent=S;
   if(!d)return;const p=document.createElement('span');
   p.className='pop '+(d>0?'up':'down');p.textContent=(d>0?'+':'')+d;
@@ -415,11 +416,13 @@ $('nextBtn').onclick=nextExpr;
 $('clearBtn').onclick=()=>loadExpr(CUR);
 const goLevel=d=>{ // jump a level (score kept); clamped to the defined levels
   const L=Math.max(1,Math.min(LAST_N,LV.level+d));
-  Object.assign(LV,{level:L,done:0,idx:-1});updateLevel();nextExpr();
+  Object.assign(LV,{level:L,done:0,idx:-1});
+  S-=LS[L]||0;LS[L]=0;scoreEl.textContent=S;   // revisiting a level resets that level's score
+  updateLevel();nextExpr();
 };
 $('prevLvlBtn').onclick=()=>goLevel(-1);$('nextLvlBtn').onclick=()=>goLevel(1);
 $('resetGameBtn').onclick=()=>{ // back to the start of level 1, score included
-  Object.assign(LV,{level:1,done:0,idx:-1});S=0;scoreEl.textContent=S;updateLevel();nextExpr();
+  Object.assign(LV,{level:1,done:0,idx:-1});S=0;for(const k in LS)delete LS[k];scoreEl.textContent=S;updateLevel();nextExpr();
 };
 $('checkBtn').onclick=checkBlast;
 
