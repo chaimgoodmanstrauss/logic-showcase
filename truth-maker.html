@@ -380,7 +380,7 @@ function renderBlast(){
   const total=B.nodes.length,doneN=Object.values(B.cols).filter(c=>c.checked).length;
   if(sel){
     const c=col(sel.anchor);
-    $('info').innerHTML=`<span class="sub">${txt(toks,sel.start,sel.end)}</span><span class="chip sun">Level ${sel.h}</span>${c.checked?'':`<span class="chip">This jump: ±${worth(sel)} per row</span>`}<span class="muted">${c.checked?(c.ok.every(Boolean)?'Checked':'Tap the shaded cells to fix them, then Submit'):'Fill the highlighted column'} · ${doneN}/${total} columns done</span>`;
+    $('info').innerHTML=`<span class="sub">${txt(toks,sel.start,sel.end)}</span><span class="chip sun">Level ${sel.h}</span>${c.checked?'':`<span class="chip">This jump: ±${worth(sel)} per row</span>`}<span class="muted">${c.checked?'Checked':'Fill the highlighted column'} · ${doneN}/${total} columns done</span>`;
     const ready=(!c.checked||(c.redo||[]).some(Boolean))&&!c.vals.includes('');
     $('checkBtn').disabled=!ready;$('checkBtn').classList.toggle('ready',ready);
   }else{
