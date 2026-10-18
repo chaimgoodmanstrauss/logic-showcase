@@ -138,6 +138,8 @@ kbd{font:600 .78rem var(--mono);border:1px solid var(--line);border-bottom-width
     <div class="statrow">
       <div class="score"><small>Level</small><b id="lvl">1</b></div>
       <div class="score"><small>Score</small><b id="score">0</b></div>
+      <button class="btn" id="prevLvlBtn" aria-label="Previous level">◀ Level</button>
+      <button class="btn" id="nextLvlBtn" aria-label="Next level">Level ▶</button>
       <button class="btn" id="resetGameBtn">Reset game</button>
     </div>
   </header>
@@ -411,6 +413,11 @@ grid.addEventListener('click',e=>{
 });
 $('nextBtn').onclick=nextExpr;
 $('clearBtn').onclick=()=>loadExpr(CUR);
+const goLevel=d=>{ // jump a level (score kept); clamped to the defined levels
+  const L=Math.max(1,Math.min(LAST_N,LV.level+d));
+  Object.assign(LV,{level:L,done:0,idx:-1});updateLevel();nextExpr();
+};
+$('prevLvlBtn').onclick=()=>goLevel(-1);$('nextLvlBtn').onclick=()=>goLevel(1);
 $('resetGameBtn').onclick=()=>{ // back to the start of level 1, score included
   Object.assign(LV,{level:1,done:0,idx:-1});S=0;scoreEl.textContent=S;updateLevel();nextExpr();
 };
