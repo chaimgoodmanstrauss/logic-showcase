@@ -237,17 +237,28 @@ function addScore(d){
 }
 scoreEl.textContent=S;
 
-/* ===== 3. Blast game ===== */
+
 /* ---------- level spec: edit LEVEL_SPEC to change the levels ---------- */
 const LEVEL_SPEC=`
 # One line per level, in order. Insert or delete a line to insert or delete a level.
 # Each line lists the expressions that level draws from, comma-separated; they cycle in order.
 # Variables: lowercase letters. Operators: ~ & V -> <-> (same as the input box). Brackets group.
-p & ~p, p <-> ~~p
-~(p & ~q), ((p V q) -> p)
-(p -> (q -> p)), ((p V q) & ~(p & q)), ((p -> q) & (q -> p))
-((p & q) V (~p & r)), ((p -> q) V (q -> p))
-(((p -> q) & (q -> r)) -> (p -> r))
+p & ~p, p V ~p, p & ~q,  ~(p & ~q), p & ~q
+p V ~q, ~(p V ~q),  p V q, ~(p V q)
+p & (~p V q), (p V q) & (~p V ~q), (p&q) V (~p & ~q), (p V q) & (~p V ~q)
+(~p V  ~q), ~(p & q), (p & q) V (~p & ~q), (p V q) & (~p V ~q), (p & ~q) V (~p & q)
+p & ( q & r), p V (q & r), (p & q) V r, ~(p & q) & ~r
+p & (q V r), q & (~p V r), (r & q) & ~p, ~(p & ~q) & p, ~(p V q) & ~p, ~p & (q V ~r)
+~(p V (~q & r)), ~(p & ~q) V ~q, (~p & q) V (p & r), (p V q) & ~(p & q), (p & q) V (~p & r)
+(p & q) V (~p V ~q), (~p & q) V (~q & p), (~r & ~q) V (p & q), ~(p V ~q) & ~(p V r), p -> q
+~(p -> ~q), (p V q) -> p, p -> (q -> p), (p & ~q) -> r, ~r -> (p V q)
+(~p & q) -> ~p, ~(p -> ~(p -> q)), (p -> q) & (q V r), (p -> q) & (q -> p), (p -> q) V (q -> p)
+(p V q) -> (p & q), (p & (p -> q)) -> q, (p & q) -> (p V ~q), ((p & q) -> ~q) -> p, ((p & q) -> ~q) -> q
+(p & ~q) -> (~p V r), (~p -> r) & (~q -> r), (~q & (p -> q)) -> ~p, ~p -> ((p & q) -> ~q), ((p V q) V (~p & q)) -> q
+((p -> q) & (q -> r)) -> (p -> r), (p & (p -> q) & (~q V r)) -> r, ((p -> q) & ~p & (r V q)) -> r, ((p V q) & (~p V r)) -> (q & r), ((p V q) & (p -> ~q) & (p -> r)) -> r
+((p -> ~q) & (p -> q) & (r -> p)) -> ~r, p <-> ~~p, ~~p <-> p, (p -> q) <-> (~p V q), ~(p -> q) <-> (p & ~q)
+(p -> q) <-> (~q -> ~p), ~(p -> ~q) <-> (p & q), ~(p V q) <-> (~p & ~q), ~(p & q) <-> (~p V ~q), ((p & q) -> ~p) <-> ~(p & q)
+(p V (q & r)) <-> ((p V q) & (p V r)), (p & (q V r)) <-> ((p & q) V (p & r))
 `;
 const parseSpec=text=>text.split('\n').map(l=>l.replace(/#.*$/,'').trim()).filter(Boolean)
   .map((l,i)=>({n:i+1,exprs:l.split(',').map(x=>x.trim()).filter(Boolean)}));
