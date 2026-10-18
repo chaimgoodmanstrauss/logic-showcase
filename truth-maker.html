@@ -350,7 +350,7 @@ function checkBlast(){
   c.checked=true;c.redo=[];
   if(!again)addScore(d);   // a resubmit rescores nothing: the first attempt's points stand
   const m=$('msg');m.className='msg '+((again?right===B.R:d>=0)?'good':'bad');
-  m.textContent=again?`${right}/${B.R} right now`+(right===B.R?' — fixed!':' — keep fixing the shaded cells'):`${right}/${B.R} right · ${d>=0?'+':''}${d}`+(right===B.R?' — flawless!':' — tap the shaded cells to fix them, then Submit again');
+  m.textContent=again?`${right}/${B.R} right now`+(right===B.R?' — fixed!':' — keep fixing the shaded cells'):`${right}/${B.R} right · ${d>=0?'+':''}${d}`+(right===B.R?' — flawless!':'');
   B.burst=false;renderBlast();
 }
 function renderBlast(){
