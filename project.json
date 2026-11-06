@@ -1,13 +1,5 @@
 [
   {
-    "name": "Logic Games",
-    "cat": "Logic",
-    "icon": "hub",
-    "desc": "Home page for all the logic apps.",
-    "path": "logic",
-    "live": true
-  },
-  {
     "name": "Animal Logic",
     "cat": "Logic",
     "icon": "paw",
