@@ -1,7 +1,7 @@
 [
   {
     "name": "Animal Logic",
-    "cat": "Logic",
+    "cat": "Logic & Number",
     "icon": "paw",
     "desc": "Drag-and-drop animal logic puzzle game.",
     "path": "animal-logic.html",
@@ -10,7 +10,7 @@
   },
   {
     "name": "Logic Blaster",
-    "cat": "Logic",
+    "cat": "Logic & Number",
     "icon": "bolt",
     "desc": "Arcade-style logic practice.",
     "path": "logic-blaster.html",
@@ -19,7 +19,7 @@
   },
   {
     "name": "Truth Maker",
-    "cat": "Logic",
+    "cat": "Logic & Number",
     "icon": "table",
     "desc": "Build and test truth tables.",
     "path": "truth-maker.html",
