@@ -68,7 +68,6 @@ header{display:flex;align-items:center;justify-content:flex-start;gap:16px;flex-
 [hidden]{display:none!important}
 .panel{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:14px;min-width:0}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
-.bar input{flex:1 1 220px;min-width:0;font:500 1rem var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .btn{font:600 .9rem var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -203,7 +202,7 @@ function parse(str){
   const toks=tokenize(str),nodes=[];let k=0;
   if(!toks.length) throw Error('Type an expression first.');
   const is=s=>toks[k]&&toks[k].t==='op'&&toks[k].s===s;
-  const mk=o=>{o.id=nodes.length;nodes.push(o);return o};
+  const mk=o=>{nodes.push(o);return o};
   const bin=(op,a,b,ai)=>mk({type:'bin',op,a,b,anchor:ai,start:a.start,end:b.end,h:Math.max(a.h,b.h)+1});
   function pIff(){let l=pImp();while(is('↔')){const ai=k++;l=bin('↔',l,pImp(),ai)}return l}
   function pImp(){const l=pOr();if(is('→')){const ai=k++;return bin('→',l,pImp(),ai)}return l}
@@ -245,9 +244,10 @@ scoreEl.textContent=S;
 const LEVEL_SPEC=`
 # One line per level, in order. Insert or delete a line to insert or delete a level.
 # Each line lists the expressions that level draws from, comma-separated; they cycle in order.
-# Variables: lowercase letters. Operators: ~ & V -> <-> (same as the input box). Brackets group.
+# Variables: lowercase letters. Operators: ~ & V -> <->. Brackets group.
 p & ~p, p V ~p, p & ~q,  ~(p & ~q), p & ~q
 p V ~q, ~(p V ~q),  p V q, ~(p V q)
+p V ~q <-> ~(p V ~q),  p V ~q <-> ~(p & ~q), p & ~q <-> ~(p & ~q), p & ~q <-> ~(p V ~q), 
 p & (~p V q), (p V q) & (~p V ~q), (p&q) V (~p & ~q), (p V q) & (~p V ~q)
 (~p V  ~q), ~(p & q), (p & q) V (~p & ~q), (p V q) & (~p V ~q), (p & ~q) V (~p & q)
 p & ( q & r), p V (q & r), (p & q) V r, ~(p & q) & ~r
@@ -255,7 +255,9 @@ p & (q V r), q & (~p V r), (r & q) & ~p, ~(p & ~q) & p, ~(p V q) & ~p, ~p & (q V
 ~(p V (~q & r)), ~(p & ~q) V ~q, (~p & q) V (p & r), (p V q) & ~(p & q), (p & q) V (~p & r)
 (p & q) V (~p V ~q), (~p & q) V (~q & p), (~r & ~q) V (p & q), ~(p V ~q) & ~(p V r), p -> q
 p -> q, q V ~p, p & ~q, ~(p->q)
-(p ->q) V p, (p & q)->p, (pVq)->q, q->(p&q)
+p -> q <-> q V ~p, p & ~q <-> ~(p->q)
+(p ->q) V p, (p & q)->p, (p V q)->q, q->(p & q)
+(p V (q & r)) <-> ((p V q) & (p V r)), (p & (q V r)) <-> ((p & q) V (p & r))
 ~(p -> ~q), (p V q) -> p, p -> (q -> p), (p & ~q) -> r, ~r -> (p V q)
 (~p & q) -> ~p, ~(p -> ~(p -> q)), (p -> q) & (q V r), (p -> q) & (q -> p), (p -> q) V (q -> p)
 (p V q) -> (p & q), (p & (p -> q)) -> q, (p & q) -> (p V ~q), ((p & q) -> ~q) -> p, ((p & q) -> ~q) -> q
@@ -263,7 +265,6 @@ p -> q, q V ~p, p & ~q, ~(p->q)
 ((p -> q) & (q -> r)) -> (p -> r), (p & (p -> q) & (~q V r)) -> r, ((p -> q) & ~p & (r V q)) -> r, ((p V q) & (~p V r)) -> (q & r), ((p V q) & (p -> ~q) & (p -> r)) -> r
 ((p -> ~q) & (p -> q) & (r -> p)) -> ~r, p <-> ~~p, ~~p <-> p, (p -> q) <-> (~p V q), ~(p -> q) <-> (p & ~q)
 (p -> q) <-> (~q -> ~p), ~(p -> ~q) <-> (p & q), ~(p V q) <-> (~p & ~q), ~(p & q) <-> (~p V ~q), ((p & q) -> ~p) <-> ~(p & q)
-(p V (q & r)) <-> ((p V q) & (p V r)), (p & (q V r)) <-> ((p & q) V (p & r))
 `;
 const parseSpec=text=>text.split('\n').map(l=>l.replace(/#.*$/,'').trim()).filter(Boolean)
   .map((l,i)=>({n:i+1,exprs:l.split(',').map(x=>x.trim()).filter(Boolean)}));
@@ -363,7 +364,7 @@ function renderBlast(){
   vars.forEach(v=>h+=`<div class="h vh">${v}</div>`);h+='<div class="h sep"></div>';
   toks.forEach((t,i)=>{
     const inS=sel&&i>=sel.start&&i<=sel.end,n=B.byAnchor[i],done=n&&B.cols[i]&&B.cols[i].checked;
-    h+=`<div class="h tok${inS?' in':''}${sel&&i===sel.start?' s0':''}${sel&&i===sel.end?' s1':''}${sel&&i===sel.anchor?' an':''}${i===B.root.anchor?' root':''}${inS&&B.burst?' burst':''}${done?' done':''}" data-i="${i}">${t.s}</div>`;
+    h+=`<div class="h tok${inS?' in':''}${sel&&i===sel.start?' s0':''}${sel&&i===sel.end?' s1':''}${sel&&i===sel.anchor?' an':''}${inS&&B.burst?' burst':''}${done?' done':''}" data-i="${i}">${t.s}</div>`;
   });
   for(let r=0;r<R;r++){
     const o=r%2?' odd':'';
@@ -497,7 +498,7 @@ document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{
   if(k==='B')bl?back():wBack();else bl?typeVal(k):wType(k);
 });
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;   // a focused button handles its own Enter
   if(e.key===']'&&mode==='blast'){LV.done=quota(LV.level);nextExpr();e.preventDefault();return} // secret: skip to next level
   const k=e.key.toLowerCase(),bl=mode==='blast';

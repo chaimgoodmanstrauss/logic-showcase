@@ -29,7 +29,8 @@ button:hover:not(:disabled) { border-color: var(--ink); } button:disabled { opac
 .card .pic img { width: 100%; height: 100%; object-fit: cover; }
 .card .pic .emoji { font-size: 56px; } .small .card .pic .emoji { font-size: 38px; }
 .card .nm { font-weight: 600; margin-top: 4px; }
-.card .tags { color: var(--muted); font-size: 11px; min-height: 2.6em; }
+.card .tags { color: var(--muted); font-size: 11px; line-height: 1.3; }
+.card .tags span { display: block; white-space: nowrap; }
 .card .swap { margin-top: 4px; font-size: 12px; padding: 2px 8px; }
 .card .mark { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; color: #fff; display: none; place-items: center; font-weight: 700; font-size: 14px; }
 .card.hand { border-color: var(--ink); }
@@ -53,7 +54,7 @@ button:hover:not(:disabled) { border-color: var(--ink); } button:disabled { opac
 #status.win { color: var(--good); font-weight: 700; font-size: 18px; }
 #toolbar { display: flex; gap: 10px; align-items: center; }
 #trash { border: 2px dashed var(--line); border-radius: 8px; padding: 4px 14px; color: var(--muted); font-size: 14px; }
-#palette { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#palette { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #palette .node { cursor: grab; }
 #palette .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 6px; }
 
@@ -95,8 +96,8 @@ button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0
 </section>
 
 <section>
-  <h2>Describe exactly these animals</h2>
-  <div id="sentence"><span class="lead">These animals are</span><div id="workspace"></div><span class="lead">.</span></div>
+  <div id="sentence"><span class="lead">These animals are</span><div id="workspace"></div><span class="lead">and the rest of the animals are not.</span></div>
+  <div id="palette"></div>
   <div id="status"></div>
   <div id="toolbar">
     <button id="submit" class="primary">Submit answer</button>
@@ -106,11 +107,6 @@ button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0
     <button id="showanswer">Show answer</button>
     <button id="newdeal" class="primary">New deal</button>
   </div>
-</section>
-
-<section>
-  <h2>Pieces</h2>
-  <div id="palette"></div>
 </section>
 
 <section>
@@ -454,7 +450,7 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
   function tagsOf(a) {
     const col = { bw: 'black & white', brown: 'brown', colorful: 'colorful' }[a.color];
     const legs = a.legs === 0 ? 'no legs' : a.legs === 'many' ? 'many legs' : `${a.legs} legs`;
-    return `${col} · ${a.habitats.join('/')} · ${legs}`;
+    return `<span>${col}</span><span>${a.habitats.join('/')}</span><span>${legs}</span>`;
   }
 
   function makeCard(idx, inHand, handPos) {
