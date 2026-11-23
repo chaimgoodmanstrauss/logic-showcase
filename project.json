@@ -1,10 +1,10 @@
 [
   {
-    "name": "Animal Logic",
+    "name": "The Animal Logic Game",
     "cat": "Logic & Number",
     "icon": "paw",
-    "desc": "Drag-and-drop animal logic puzzle game.",
-    "path": "animal-logic.html",
+    "desc": "Solve the puzzle: Build a logical expression that describes the animals in your hand — but no others.",
+    "path": "the-animal-logic-game.html",
     "live": true,
     "img": "icons/paw.jpg"
   },
@@ -12,7 +12,7 @@
     "name": "Logic Blaster",
     "cat": "Logic & Number",
     "icon": "bolt",
-    "desc": "Arcade-style logic practice.",
+    "desc": "ZAP those logical expressions before it's too late!",
     "path": "logic-blaster.html",
     "live": true,
     "img": "icons/bolt.jpg"
@@ -21,7 +21,7 @@
     "name": "Truth Maker",
     "cat": "Logic & Number",
     "icon": "table",
-    "desc": "Build and test truth tables.",
+    "desc": "Make some truth tables.",
     "path": "truth-maker.html",
     "live": true,
     "img": "icons/table.jpg"
