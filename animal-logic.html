@@ -15,12 +15,13 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 0 16px 40px; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; max-width: 1100px; margin-inline: auto; }
-header { display: flex; justify-content: flex-start; align-items: center; gap: 24px; flex-wrap: wrap; gap: 8px; }
-h1 { margin: 16px 0 4px; font-size: 26px; }
+header { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 14px 0 4px; }
+h1 { margin: 0; font-size: 26px; }
 h2 { font-size: 16px; margin: 18px 0 8px; } h2 small { font-weight: 400; color: var(--muted); }
 button { font: inherit; padding: 5px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--ink); } button:disabled { opacity: .4; cursor: default; }
-#scorebar { display: flex; gap: 16px; align-items: center; }
+@media (hover: hover) { button:hover:not(:disabled) { border-color: var(--ink); } } button:disabled { opacity: .4; cursor: default; }
+#scorebar { display: flex; gap: 20px; align-items: center; color: var(--muted); }
+#scorebar b { color: var(--ink); margin-left: 4px; font-variant-numeric: tabular-nums; }
 
 .cards { display: flex; flex-wrap: wrap; gap: 10px; }
 .card { position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 6px; text-align: center; transition: opacity .15s, box-shadow .15s, border-color .15s, transform .15s; }
@@ -31,7 +32,6 @@ button:hover:not(:disabled) { border-color: var(--ink); } button:disabled { opac
 .card .nm { font-weight: 600; margin-top: 4px; }
 .card .tags { color: var(--muted); font-size: 11px; line-height: 1.3; }
 .card .tags span { display: block; white-space: nowrap; }
-.card .swap { margin-top: 4px; font-size: 12px; padding: 2px 8px; }
 .card .mark { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; color: #fff; display: none; place-items: center; font-weight: 700; font-size: 14px; }
 .card.hand { border-color: var(--ink); }
 .card.dim { opacity: .35; filter: grayscale(.8); }
@@ -52,61 +52,87 @@ button:hover:not(:disabled) { border-color: var(--ink); } button:disabled { opac
 .del { border: 0; background: none; padding: 0 2px; color: var(--muted); font-size: 14px; line-height: 1; }
 #status { margin: 8px 2px; min-height: 1.4em; color: var(--muted); }
 #status.win { color: var(--good); font-weight: 700; font-size: 18px; }
-#toolbar { display: flex; gap: 10px; align-items: center; }
+#toolbar { display: flex; gap: 2px; align-items: center; margin-left: auto; align-self: flex-end; }
+#toolbar .icon { border: 0; background: none; padding: 5px; color: var(--muted); border-radius: 8px; display: grid; place-items: center; }
+#toolbar .icon svg { width: 22px; height: 22px; display: block; }
+@media (hover: hover) { #toolbar .icon:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--line) 45%, transparent); } }
+#tip { position: fixed; z-index: 30; pointer-events: none; background: rgba(255,255,255,.96); border: 1px solid #d1d5db; border-radius: 5px; color: #6b7280; font-size: 14.5px; line-height: 1.35; padding: 5px 9px; max-width: 250px; box-shadow: 0 2px 8px rgba(0,0,0,.08); opacity: 0; transition: opacity .12s; }
+#tip.on { opacity: 1; }
 #trash { border: 2px dashed var(--line); border-radius: 8px; padding: 4px 14px; color: var(--muted); font-size: 14px; }
 #palette { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #palette .node { cursor: grab; }
 #palette .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 6px; }
 
-.card.swappable { cursor: grab; }
 
 #answer { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: grid; place-items: center; z-index: 10; }
 #answer[hidden] { display: none; }
 #answer .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; max-width: 520px; margin: 16px; }
 #answer p { font-size: 18px; } #answer .muted { color: var(--muted); font-size: 14px; }
-#answer .row { display: flex; gap: 10px; }
+#answer .row { display: flex; gap: 10px; flex-wrap: wrap; }
+#answer dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 18px; margin: 0 0 14px; }
+#answer dt { font-weight: 700; } #answer dd { margin: 0; }
 
-#scorebadge { display: flex; align-items: baseline; gap: 10px; padding: 6px 20px; margin-top: 12px; background: var(--ink); color: var(--bg); border-radius: 14px; }
+#scorebadge { display: flex; align-items: baseline; gap: 8px; padding: 2px 14px; background: var(--ink); color: var(--bg); border-radius: 14px; }
 #scorebadge .lbl { text-transform: uppercase; letter-spacing: .1em; font-size: 13px; opacity: .8; }
-#scorebadge b { font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-#scorebar { margin: 4px 0 0; flex-wrap: wrap; }
+#scorebadge b { font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#scorebar { flex-wrap: wrap; }
 
 button[hidden] { display: none; }
 button.primary { padding: 6px 18px; font-size: 16px; font-weight: 700; background: var(--ink); color: var(--bg); border-color: var(--ink); border-radius: 12px; }
-button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+@media (hover: hover) { button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.25); } }
 
-#sizelabel, #difflabel { font-size: 20px; font-weight: 600; }
+#sizelabel, #difflabel { font-size: 16px; font-weight: 400; }
 #sizelabel select, #difflabel select { font: inherit; padding: 4px 10px; margin-left: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+
+/* Touch + small screens */
+button { touch-action: manipulation; }
+.card, .node { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.card img { -webkit-user-drag: none; pointer-events: none; }
+.drag-ghost { position: fixed; z-index: 20; pointer-events: none; opacity: .85; margin: 0; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+@media (pointer: coarse) {
+  .del { font-size: 20px; padding: 2px 6px; }
+  button { padding: 8px 14px; }
+  #toolbar .icon { padding: 7px; } #toolbar .icon svg { width: 26px; height: 26px; }
+  #tip { display: none; }
+}
+@media (max-width: 560px) {
+  body { padding: 0 12px 32px; }
+  h1 { font-size: 22px; }
+  .cards { gap: 8px; }
+  .big .card { width: calc((100% - 16px) / 3); padding: 4px; }
+  .big .card .nm { font-size: 14px; }
+  .small .card { width: calc((100% - 24px) / 4); font-size: 11px; padding: 3px; }
+  .card .tags { font-size: 10px; }
+  #sentence { font-size: 16px; padding: 10px; gap: 6px; }
+  #answer .panel { padding: 14px 16px; }
+}
 </style>
 </head>
 <body>
 <header>
   <h1>Animal Logic</h1>
   <div id="scorebadge"><span class="lbl">Score</span><b id="total">0</b></div>
-</header>
-<div id="scorebar">
-  <span>Templates used: <b id="score">0</b></span>
-  <span>Par: <b id="par">…</b></span>
+  <div id="scorebar">
   <label id="difflabel">Difficulty <select id="difficulty"><option value="mix">Mix</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-</div>
+  </div>
+</header>
 
 <section>
-  <h2>Your hand <small id="swaphint">— drag a card from the pool onto one of these to swap (once per deal)</small></h2>
   <div id="hand" class="cards big"></div>
 </section>
 
 <section>
-  <div id="sentence"><span class="lead">These animals are</span><div id="workspace"></div><span class="lead">and the rest of the animals are not.</span></div>
+  <div id="sentence"><span class="lead">These animals are</span><div id="workspace"></div><span class="lead">and the rest of the animals are not.</span>
+    <div id="toolbar">
+      <button id="undo" class="icon" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button id="redo" class="icon" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+      <button id="submit" class="icon" aria-label="Submit answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C5 11 10 6 19 6"/><path d="m15 2 4 4-4 4"/></svg></button>
+      <button id="showanswer" class="icon" aria-label="Show answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="newdeal" class="icon" aria-label="New deal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.9l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg></button>
+    </div>
+  </div>
   <div id="palette"></div>
   <div id="status"></div>
-  <div id="toolbar">
-    <button id="submit" class="primary">Submit answer</button>
-    <button id="undo" title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
-    <button id="redo" title="Redo (Ctrl/Cmd+Shift+Z)">↷ Redo</button>
-    <button id="clear">Clear</button>
-    <button id="showanswer">Show answer</button>
-    <button id="newdeal" class="primary">New deal</button>
-  </div>
 </section>
 
 <section>
@@ -116,12 +142,12 @@ button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0
 
 <div id="answer" hidden>
   <div class="panel">
-    <h2>Answer</h2>
-    <p id="answer-text"></p>
-    <p id="answer-count" class="muted"></p>
-    <div class="row"><button id="answer-new">New deal</button><button id="answer-close">Close</button></div>
+    <h2 id="answer-title">Answer</h2>
+    <dl id="answer-list"></dl>
+    <div class="row"><button id="answer-ours" hidden>Show our answer</button><button id="answer-new">New deal</button><button id="answer-close">Close</button></div>
   </div>
 </div>
+<div id="tip"></div>
 
 <script>
 // Animal pool. Every animal has a unique (color, habitats, legs) profile, so any hand is separable.
@@ -332,8 +358,7 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
   const atomMasks = ATOMS.map(at => ANIMALS.reduce((m, a, i) => at.test(a) ? m | (1 << i) : m, 0));
 
   let hand = [];          // animal indices
-  let swapped = false;
-  let hiddenExpr = null;  // the generating expression (guarantees a solution until a swap)
+  let hiddenExpr = null;  // the generating expression (guarantees a solution)
   let totalBase = 0, dealBest = 0;
   let tree = null;        // root expression
   let submitted = false;
@@ -398,32 +423,21 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
     hand = deal.cards;
     hiddenExpr = deal.expr;
     par = countTemplates(deal.expr); solved = {};
-    swapped = false;
     tree = null; undoStack = []; redoStack = []; submitted = false;
     buildCards();
     renderAll();
     computePar();
   }
 
-  const canSwapIn = () => !swapped && drag && drag.swapIn !== undefined;
-
-  function swapCard(handPos, newIdx) {
-    hiddenExpr = null; par = null; solved = {};
-    hand[handPos] = newIdx; submitted = false;
-    swapped = true;
-    buildCards();
-    renderAll();
-    computePar();
-  }
 
   // ---------- par ----------
   function showPar() {
-    $('par').textContent = par === null ? '…' : parIsLowerBound ? `${par}+` : par;
+    if ($('par')) $('par').textContent = par === null ? '…' : parIsLowerBound ? `${par}+` : par;
   }
   let par = null, parIsLowerBound = false;
   let solved = {};
 
-  // The hidden expression gives an upper bound on par; the solver can only lower it. After a swap the solver is the only source.
+  // The hidden expression gives an upper bound on par; the solver can only lower it.
   function computePar() {
     const token = ++parToken;
     parIsLowerBound = false;
@@ -438,6 +452,7 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
       else if (par === null) { par = v.atLeast; parIsLowerBound = true; }
       showPar();
       updateStatus();
+      if (!$('answer').hidden) showAnswer();
     })();
   }
 
@@ -453,7 +468,7 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
     return `<span>${col}</span><span>${a.habitats.join('/')}</span><span>${legs}</span>`;
   }
 
-  function makeCard(idx, inHand, handPos) {
+  function makeCard(idx, inHand) {
     const a = ANIMALS[idx];
     const el = document.createElement('div');
     el.className = 'card' + (inHand ? ' hand' : '');
@@ -461,22 +476,12 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
       <div class="nm">${a.name}</div><div class="tags">${tagsOf(a)}</div><div class="mark"></div>`;
     const img = el.querySelector('img'), em = el.querySelector('.emoji');
     img.onerror = () => { img.remove(); em.hidden = false; };
-    if (inHand) {
-      el.addEventListener('dragover', e => { if (canSwapIn()) { e.preventDefault(); el.classList.add('over'); } });
-      el.addEventListener('dragleave', () => el.classList.remove('over'));
-      el.addEventListener('drop', e => { e.preventDefault(); clearOver(); if (canSwapIn()) swapCard(handPos, drag.swapIn); drag = null; });
-    } else if (!swapped) {
-      el.draggable = true;
-      el.classList.add('swappable');
-      el.addEventListener('dragstart', e => { drag = { swapIn: idx }; e.dataTransfer.setData('text/plain', 'card'); e.dataTransfer.effectAllowed = 'move'; });
-      el.addEventListener('dragend', () => { drag = null; clearOver(); });
-    }
     cardEls[idx] = el;
     return el;
   }
 
   function buildCards() {
-    $('hand').replaceChildren(...hand.map((idx, p) => makeCard(idx, true, p)));
+    $('hand').replaceChildren(...hand.map(idx => makeCard(idx, true)));
     $('pool').replaceChildren(...ANIMALS.map((_, i) => i).filter(i => !hand.includes(i)).map(i => makeCard(i, false)));
   }
 
@@ -525,9 +530,9 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
   function clearOver() { document.querySelectorAll('.over').forEach(e => e.classList.remove('over')); }
 
   function wireDrop(el, path) {
-    el.addEventListener('dragover', e => { if (!drag || drag.swapIn !== undefined) return; e.preventDefault(); e.stopPropagation(); clearOver(); el.classList.add('over'); });
+    el.addEventListener('dragover', e => { if (!drag) return; e.preventDefault(); e.stopPropagation(); clearOver(); el.classList.add('over'); });
     el.addEventListener('dragleave', () => el.classList.remove('over'));
-    el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); clearOver(); if (drag && drag.swapIn === undefined) dropOn(path); drag = null; });
+    el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); clearOver(); if (drag) dropOn(path); drag = null; });
   }
 
   // Place the dragged item at `path`. Blank → fill it. Filled + template → wrap (existing goes into the template's first blank). Filled + atom → replace.
@@ -600,29 +605,24 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
 
   function updateStatus() {
     const n = countTemplates(tree);
-    $('score').textContent = n;
+    if ($('score')) $('score').textContent = n;
     const { wrongCount } = lightCards();
     $('total').textContent = totalBase + dealBest;
     const complete = isComplete(tree);
     const solvedNow = submitted && complete && wrongCount === 0;
     $('submit').hidden = solvedNow;
     $('submit').disabled = !complete;
-    $('clear').hidden = solvedNow;
-    const sa = $('showanswer');
-    sa.hidden = solvedNow && !(par !== null && n > par);
-    sa.textContent = solvedNow ? 'Show par' : 'Show answer';
     const st = $('status');
     st.className = '';
     if (!tree) { st.textContent = ''; return; }
     if (!complete) { st.textContent = ''; return; }
-    if (!submitted) { st.textContent = 'Press Submit answer when you’re ready.'; return; }
+    if (!submitted) { st.textContent = ''; return; }
     if (wrongCount === 0) {
       st.className = 'win';
       if (par === null) { st.textContent = 'Solved — working out par…'; return; }
       const pts = pointsFor(n);
       dealBest = Math.max(dealBest, pts);
-      const parTxt = n === par ? ' — par!' : n < par ? ' — under par!' : ` (par ${par})`;
-      st.textContent = `Solved with ${n} template${n === 1 ? '' : 's'}${parTxt} +${pts} points. “These animals are ${toText(tree, labels)}.”`;
+      st.textContent = `Solved! +${pts} points.`;
     } else {
       st.textContent = `${wrongCount} animal${wrongCount === 1 ? ' is' : 's are'} classified wrongly (✕). Keep editing and submit again.`;
     }
@@ -636,23 +636,55 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
   }
 
   // ---------- answer panel ----------
+  // Same answer up to the order of AND / OR arguments.
+  function canon(node) {
+    if (!node || node.type === 'atom') return node ? node.key : '…';
+    const a = node.args.map(canon);
+    if (node.op === 'and' || node.op === 'or') a.sort();
+    return `${node.op}(${a.join(',')})`;
+  }
+  let oursShown = false;
   function showAnswer() {
-    const expr = solved.expr || hiddenExpr;
-    $('answer-text').textContent = expr
-      ? `These animals are ${toText(expr, labels)}.`
-      : 'No short answer found within the search limit.';
-    $('answer-count').textContent = expr ? `${countTemplates(expr)} template${countTemplates(expr) === 1 ? '' : 's'}` : '';
+    const ours = solved.expr || hiddenExpr;
+    const n = countTemplates(tree);
+    const solvedNow = submitted && isComplete(tree) && lightCards().wrongCount === 0;
+    const parTxt = par === null ? '…' : parIsLowerBound ? `${par}+` : par;
+    const rows = [];
+    const row = (k, v) => rows.push(`<dt>${k}</dt><dd>${v}</dd>`);
+    const say = e => `These animals are ${toText(e, labels)}.`;
+    let showOursBtn = false;
+    if (solvedNow) {
+      const same = ours && canon(ours) === canon(tree);
+      $('answer-title').textContent = 'Solved!';
+      row('Your Answer:', say(tree));
+      if (same) row('Your Score:', `${n} — par`);
+      else {
+        row('Your Score:', n);
+        row('Par:', parTxt);
+        if (oursShown) row('Our Answer:', ours ? say(ours) : 'No short answer found within the search limit.');
+        else showOursBtn = true;
+      }
+    } else {
+      $('answer-title').textContent = 'Answer';
+      row('Our Answer:', ours ? say(ours) : 'No short answer found within the search limit.');
+      row('Par:', parTxt);
+    }
+    $('answer-list').innerHTML = rows.join('');
+    $('answer-ours').hidden = !showOursBtn;
     $('answer').hidden = false;
   }
 
   // ---------- init ----------
   $('showanswer').onclick = showAnswer;
+  $('answer-ours').onclick = () => { oursShown = true; showAnswer(); };
   $('answer-close').onclick = () => { $('answer').hidden = true; };
   $('answer-new').onclick = () => { $('answer').hidden = true; newDeal(); };
   buildPalette();
   $('newdeal').onclick = newDeal;
-  $('clear').onclick = () => { if (tree) commit(null); };
-  $('submit').onclick = () => { submitted = true; renderAll(); };
+  $('submit').onclick = () => {
+    submitted = true; renderAll();
+    if (lightCards().wrongCount === 0) { oursShown = false; showAnswer(); }
+  };
   $('undo').onclick = undo;
   $('redo').onclick = redo;
   document.addEventListener('keydown', e => {
@@ -660,6 +692,101 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
     e.preventDefault(); e.shiftKey ? redo() : undo();
   });
   newDeal();
+})();
+
+// Hover tips for the icon buttons (mouse only, after 1 s; never on touch).
+(() => {
+  const tip = document.getElementById('tip');
+  let timer = 0, lastTouch = 0;
+  document.addEventListener('touchstart', () => { lastTouch = Date.now(); }, { passive: true });
+  const hide = () => { clearTimeout(timer); tip.classList.remove('on'); };
+  document.querySelectorAll('#toolbar .icon').forEach(b => {
+    b.addEventListener('mouseenter', e => {
+      if (Date.now() - lastTouch < 1500 || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
+      hide();
+      timer = setTimeout(() => {
+        tip.textContent = b.getAttribute('aria-label');
+        const r = b.getBoundingClientRect();
+        tip.style.left = Math.min(r.left, innerWidth - 260) + 'px';
+        tip.style.top = (r.bottom + 6) + 'px';
+        tip.classList.add('on');
+      }, 1000);
+    });
+    b.addEventListener('mouseleave', hide);
+    b.addEventListener('mousedown', hide);
+    b.addEventListener('click', () => b.blur());
+  });
+})();
+
+// Touch drag-and-drop: phones/tablets don't run HTML5 drag from a finger, so replay the same
+// dragstart/dragover/drop/dragend events (with a DataTransfer) from touch input.
+(() => {
+  if (typeof DataTransfer !== 'function') return;
+  let src = null, armed = false, started = false, timer = 0, sx = 0, sy = 0, x = 0, y = 0;
+  let ghost = null, over = null, accepted = false, dt = null, gw = 0, gh = 0, raf = 0, lastTouch = 0;
+  const fire = (el, type) => {
+    const ev = new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt });
+    el.dispatchEvent(ev); return ev;
+  };
+  const hit = () => {
+    const t = document.elementFromPoint(x, y);
+    if (t !== over) { if (over) fire(over, 'dragleave'); over = t; }
+    accepted = !!t && fire(t, 'dragover').defaultPrevented;
+  };
+  const place = () => { ghost.style.left = (x - gw / 2) + 'px'; ghost.style.top = (y - gh - 12) + 'px'; };
+  const tick = () => {
+    const edge = 60, v = y < edge ? -(edge - y) / 4 : y > innerHeight - edge ? (y - innerHeight + edge) / 4 : 0;
+    if (v) { scrollBy(0, v); hit(); }
+    raf = requestAnimationFrame(tick);
+  };
+  const reset = () => {
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    if (src) src.classList.remove('armed');
+    if (ghost) ghost.remove();
+    src = ghost = over = dt = null; armed = started = accepted = false;
+  };
+  // Block the browser's own touch drag (iPad long-press) so it doesn't double up with this one.
+  document.addEventListener('dragstart', e => { if (e.isTrusted && Date.now() - lastTouch < 1500) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', e => { if (Date.now() - lastTouch < 1500 && e.target.closest('[draggable="true"]')) e.preventDefault(); });
+  document.addEventListener('touchstart', e => {
+    lastTouch = Date.now();
+    if (e.touches.length > 1) { if (started) fire(src, 'dragend'); reset(); return; }
+    const t = e.touches[0], el = e.target.closest('[draggable="true"]');
+    if (!el || e.target.closest('button')) return;
+    reset();
+    src = el; sx = x = t.clientX; sy = y = t.clientY;
+    armed = true;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!src) return;
+    const t = e.touches[0]; x = t.clientX; y = t.clientY;
+    if (!armed) { if (Math.hypot(x - sx, y - sy) > 10) reset(); return; }  // a scroll, not a drag
+    e.preventDefault();
+    if (!started) {
+      if (Math.hypot(x - sx, y - sy) < 6) return;
+      started = true; dt = new DataTransfer();
+      fire(src, 'dragstart');
+      const r = src.getBoundingClientRect(); gw = r.width; gh = r.height;
+      ghost = src.cloneNode(true); ghost.classList.remove('armed', 'lit', 'dim', 'maybe', 'over');
+      ghost.classList.add('drag-ghost'); ghost.style.width = gw + 'px';
+      document.body.append(ghost);
+      raf = requestAnimationFrame(tick);
+    }
+    place(); hit();
+  }, { passive: false });
+  document.addEventListener('touchend', e => {
+    lastTouch = Date.now();
+    if (!src) return;
+    if (started) {
+      e.preventDefault();  // no click after a drag
+      const s = src, o = over, ok = accepted;
+      if (o && ok) fire(o, 'drop');
+      fire(s, 'dragend');
+      document.querySelectorAll('.over').forEach(n => n.classList.remove('over'));
+    }
+    reset();
+  }, { passive: false });
+  document.addEventListener('touchcancel', () => { if (started) fire(src, 'dragend'); reset(); });
 })();
 
 </script>
