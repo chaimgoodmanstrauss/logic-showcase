@@ -414,8 +414,8 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
 
   // ---------- scoring ----------
   function pointsFor(n) {
-    if (n <= par) return 100 + 50 * (par - n);
-    return Math.max(10, 100 - 25 * (n - par));
+    // Score = par − (properties used over par), never below 0 (user, 2026-12-07).
+    return Math.max(0, par - Math.max(0, n - par));
   }
 
   // ---------- cards ----------
@@ -582,7 +582,7 @@ IMAGES["turtle"] = "data:image/jpeg;base64,/9j/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGB
       st.className = 'win';
       const pts = pointsFor(n);
       dealBest = Math.max(dealBest, pts);
-      st.textContent = `Solved! +${pts} points.`;
+      st.textContent = `Solved! +${pts} point${pts === 1 ? "" : "s"}.`;
     } else {
       st.textContent = `${wrongCount} animal${wrongCount === 1 ? ' is' : 's are'} classified wrongly (✕). Keep editing and submit again.`;
     }
